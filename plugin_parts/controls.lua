@@ -4,27 +4,27 @@ function GetControls(props)
   local count = props["Signal Count"].Value
 
   table.insert(ctrls, {
-    Name = "enable",
-    ControlType = "Button",
-    ButtonType = "Toggle",
+    Name = "Enable",
+    ControlType = "Indicator",
+    IndicatorType = "LED",
     Count = 1,
-    UserPin = true,
-    PinStyle = "Both",
+    UserPin = false,
+    PinStyle = "Input",
   })
 
   table.insert(ctrls, {
-    Name = "input",
-    ControlType = "Button",
-    ButtonType = "Toggle",
+    Name = "Input",
+    ControlType = "Indicator",
+    IndicatorType = "Text",
     Count = count,
     UserPin = true,
-    PinStyle = "Both",
+    PinStyle = "Input",
   })
 
   table.insert(ctrls, {
-    Name = "output",
+    Name = "Output",
     ControlType = "Indicator",
-    IndicatorType = "Led",
+    IndicatorType = "Text",
     Count = count,
     UserPin = true,
     PinStyle = "Output",
