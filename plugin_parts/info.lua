@@ -1,5 +1,5 @@
 PluginInfo = {
-  Name = "Avidex~",
+  Name = "Blajda Dev~",
   Version = "1.0.0",
   BuildVersion = "1",
   Id = "",
