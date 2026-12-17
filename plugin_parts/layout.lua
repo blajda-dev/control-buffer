@@ -1,6 +1,3 @@
-ButtonHeight = 75
-ButtonWidth = 100
-
 IndicatorHeight = 25
 IndicatorWidth = 25
 
@@ -35,24 +32,24 @@ function GeneratePageMainControlLayout(props)
   local CurrentRowPosition = StartPosition
 
   --enable control label and button
-  table.insert(graphics, { Type = "Label", Text = "Enable", Size = { ButtonWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Enable", Size = { TextEntryWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
-  layout['enable'] = { Style = "Button", ButtonStyle = "Toggle", FontSize = 22, Legend = "Enabled", Size = { ButtonWidth, ButtonHeight }, Position = { CurrentColumnPosition, CurrentRowPosition } }
+  layout['Enable'] = { Style = "LED", FontSize = 22, Legend = "Enabled", Size = { IndicatorWidth, IndicatorHeight }, Position = { (CurrentColumnPosition + (TextEntryWidth / 2)) - (IndicatorWidth / 2), CurrentRowPosition } }
 
-  local InputColumnPosition = GetColumnStartPosition(ItemMargin, CurrentColumnPosition, ButtonWidth)
-  local OutputColumnPosition = GetColumnStartPosition(ItemMargin, InputColumnPosition, ButtonWidth)
+  local InputColumnPosition = GetColumnStartPosition(ItemMargin, CurrentColumnPosition, TextEntryWidth)
+  local OutputColumnPosition = GetColumnStartPosition(ItemMargin, InputColumnPosition, TextEntryWidth)
 
   CurrentRowPosition = StartPosition
-  table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { ButtonWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
-  table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { IndicatorWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
 
   local count = props["Signal Count"].Value
 
   for i = 1, count do
-    local RowPosition = CurrentRowPosition + ((i - 1) * (ButtonHeight + ItemMargin))
-    layout['input '..i] = { Style = "Button", ButtonStyle = "Toggle", FontSize = 18, Legend = "Input "..i, Size = { ButtonWidth, ButtonHeight }, Position = { InputColumnPosition, RowPosition } }
-    layout['output '..i] = { Style = "Indicator", IndicatorType = "LED", Color = { 0, 255, 0 }, Size = { IndicatorWidth, IndicatorHeight }, Position = { OutputColumnPosition, RowPosition } }
+    local RowPosition = CurrentRowPosition + ((i - 1) * (TextEntryHeight + ItemMargin))
+    layout['Input '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0 }, Margin = 0, TextColor = {255, 255, 255} }
+    layout['Output '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0}, Margin = 0, TextColor = {255, 255, 255} }
   end
 
   return layout, graphics
