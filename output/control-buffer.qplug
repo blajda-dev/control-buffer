@@ -4,12 +4,12 @@
 
 -- Information block for the plugin
 PluginInfo = {
-  Name = "Avidex~Control Buffer",
-  Version = "1.0.0",
-  BuildVersion = "1.0.0.1",
+  Name = "Blajda Dev~Control Buffer",
+  Version = "6.0.0",
+  BuildVersion = "15",
   Id = "dcf13079-279c-428e-8974-4ccb0efebf7e",
-  Author = "RJB",
-  Description = "Buffers boolean control signals. When enabled, inputs pass through to outputs. When disabled, outputs are forced false."
+  Author = "rjb",
+  Description = "a recreation of a crestron buffer object"
 }
 
 
@@ -52,7 +52,7 @@ function GetProperties()
   local props = {}
 
   table.insert(props, {
-    Name = "Buffer Count",
+    Name = "Signal Count",
     Type = "integer",
     Min = 1,
     Max = 64,
@@ -98,30 +98,30 @@ end
 function GetControls(props)
   local ctrls = {}
 
-  local count = props["Buffer Count"].Value
+  local count = props["Signal Count"].Value
 
   table.insert(ctrls, {
-    Name = "enable",
-    ControlType = "Button",
-    ButtonType = "Toggle",
+    Name = "Enable",
+    ControlType = "Indicator",
+    IndicatorType = "LED",
     Count = 1,
-    UserPin = true,
-    PinStyle = "Both",
+    UserPin = false,
+    PinStyle = "Input",
   })
 
   table.insert(ctrls, {
-    Name = "input",
-    ControlType = "Button",
-    ButtonType = "Toggle",
+    Name = "Input",
+    ControlType = "Indicator",
+    IndicatorType = "Text",
     Count = count,
     UserPin = true,
-    PinStyle = "Both",
+    PinStyle = "Input",
   })
 
   table.insert(ctrls, {
-    Name = "output",
+    Name = "Output",
     ControlType = "Indicator",
-    IndicatorType = "Led",
+    IndicatorType = "Text",
     Count = count,
     UserPin = true,
     PinStyle = "Output",
@@ -131,9 +131,6 @@ function GetControls(props)
 end
 
 --Layout of controls and graphics for the plugin UI to display
-ButtonHeight = 75
-ButtonWidth = 100
-
 IndicatorHeight = 25
 IndicatorWidth = 25
 
@@ -168,24 +165,24 @@ function GeneratePageMainControlLayout(props)
   local CurrentRowPosition = StartPosition
 
   --enable control label and button
-  table.insert(graphics, { Type = "Label", Text = "Enable", Size = { ButtonWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Enable", Size = { TextEntryWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
-  layout['enable'] = { Style = "Button", ButtonStyle = "Toggle", FontSize = 22, Legend = "Enabled", Size = { ButtonWidth, ButtonHeight }, Position = { CurrentColumnPosition, CurrentRowPosition } }
+  layout['Enable'] = { Style = "LED", FontSize = 22, Legend = "Enabled", Size = { IndicatorWidth, IndicatorHeight }, Position = { (CurrentColumnPosition + (TextEntryWidth / 2)) - (IndicatorWidth / 2), CurrentRowPosition } }
 
-  local InputColumnPosition = GetColumnStartPosition(ItemMargin, CurrentColumnPosition, ButtonWidth)
-  local OutputColumnPosition = GetColumnStartPosition(ItemMargin, InputColumnPosition, ButtonWidth)
+  local InputColumnPosition = GetColumnStartPosition(ItemMargin, CurrentColumnPosition, TextEntryWidth)
+  local OutputColumnPosition = GetColumnStartPosition(ItemMargin, InputColumnPosition, TextEntryWidth)
 
   CurrentRowPosition = StartPosition
-  table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { ButtonWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
-  table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { IndicatorWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
 
-  local count = props["Buffer Count"].Value
+  local count = props["Signal Count"].Value
 
   for i = 1, count do
-    local RowPosition = CurrentRowPosition + ((i - 1) * (ButtonHeight + ItemMargin))
-    layout['input '..i] = { Style = "Button", ButtonStyle = "Toggle", FontSize = 18, Legend = "Input "..i, Size = { ButtonWidth, ButtonHeight }, Position = { InputColumnPosition, RowPosition } }
-    layout['output '..i] = { Style = "Indicator", IndicatorType = "LED", Color = { 0, 255, 0 }, Size = { IndicatorWidth, IndicatorHeight }, Position = { OutputColumnPosition, RowPosition } }
+    local RowPosition = CurrentRowPosition + ((i - 1) * (TextEntryHeight + ItemMargin))
+    layout['Input '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0 }, Margin = 0, TextColor = {255, 255, 255} }
+    layout['Output '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0}, Margin = 0, TextColor = {255, 255, 255} }
   end
 
   return layout, graphics
@@ -209,11 +206,11 @@ end
 if Controls then
   print(string.format("Plugin: %s | Initializing...", GetPrettyName()))
 
-enabled = false
+local enabled = false
 
 function HandleBufferEnable(obj)
   enabled = obj.Boolean
-  for index, object in ipairs(Controls['input']) do
+  for index, object in ipairs(Controls.Input) do
     HandleBufferInput(object, index)
   end
   return enabled
@@ -221,20 +218,24 @@ end
 
 function HandleBufferInput(obj, index)
   if enabled then
-    print('buffer enabled -- '..tostring(index)..' now '..tostring(obj.Boolean))
-    Controls['output'][index].Boolean = obj.Boolean
+    print('buffer enabled -- '..tostring(index)..' now '..tostring(obj.String))
+    Controls.Output[index].String = obj.String
+    Controls.Output[index].Value = obj.Value
+    Controls.Output[index].Boolean = obj.Boolean
   else 
-    Controls['output'][index].Boolean = false
+    Controls.Output[index].String = ""
+    Controls.Output[index].Boolean = false
+    Controls.Output[index].Value = 0.0
   end
 end
 
 function Initialize()
   --setup event handlers and initial states for enable
-  Controls['enable'].EventHandler = HandleBufferEnable
-  enabled = HandleBufferEnable(Controls['enable'])
+  Controls.Enable.EventHandler = HandleBufferEnable
+  enabled = HandleBufferEnable(Controls.Enable)
   
   --setup input event handlers
-  for index, object in ipairs(Controls['input']) do
+  for index, object in ipairs(Controls.Input) do
     object.EventHandler = function(obj)
       HandleBufferInput(obj, index)
     end
@@ -243,6 +244,5 @@ function Initialize()
 end
 
 Initialize()
-
 end
 
