@@ -32,7 +32,7 @@ function GeneratePageMainControlLayout(props)
   local CurrentRowPosition = StartPosition
 
   --enable control label and button
-  table.insert(graphics, { Type = "Label", Text = "Enable", Size = { TextEntryWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  table.insert(graphics, { Type = "Label", Text = "Enabled", Size = { TextEntryWidth, TextEntryHeight }, Position = { CurrentColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
   layout['Enable'] = { Style = "LED", FontSize = 22, Legend = "Enabled", Size = { IndicatorWidth, IndicatorHeight }, Position = { (CurrentColumnPosition + (TextEntryWidth / 2)) - (IndicatorWidth / 2), CurrentRowPosition } }
 
@@ -40,16 +40,15 @@ function GeneratePageMainControlLayout(props)
   local OutputColumnPosition = GetColumnStartPosition(ItemMargin, InputColumnPosition, TextEntryWidth)
 
   CurrentRowPosition = StartPosition
-  table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
-  table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  --table.insert(graphics, { Type = "Label", Text = "Inputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
+  --table.insert(graphics, { Type = "Label", Text = "Outputs", Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, CurrentRowPosition }, HTextAlign = "Center" })
   CurrentRowPosition = GetRowStartPosition(ItemMargin, CurrentRowPosition, TextEntryHeight)
 
   local count = props["Signal Count"].Value
 
   for i = 1, count do
-    local RowPosition = CurrentRowPosition + ((i - 1) * (TextEntryHeight + ItemMargin))
-    layout['Input '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { InputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0 }, Margin = 0, TextColor = {255, 255, 255} }
-    layout['Output '..i] = { Style = "Text", FontSize = 18, Legend = "Input "..i, Size = { TextEntryWidth, TextEntryHeight }, Position = { OutputColumnPosition, RowPosition }, Color = { 0, 0, 0, 0}, Margin = 0, TextColor = {255, 255, 255} }
+    layout['Input '..i] = { Style = "None", } 
+    layout['Output '..i] = { Style = "None", }
   end
 
   return layout, graphics
