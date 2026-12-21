@@ -6,7 +6,7 @@ function GetProperties()
   )
 
   table.insert(props, 
-    { Name = "Signal Type", Type = "enum", Choices = { "string", "value", "boolean" }, Value = "boolean" }
+    { Name = "Signal Type", Type = "enum", Choices = { "String", "Value", "Boolean" }, Value = "Boolean" }
   )
 
   return props
